@@ -38,16 +38,49 @@ fungerer appen stadig – den henter bare direkte fra ODA uden caching.
 
 | Variabel | Beskrivelse |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | URL til dit Supabase projekt, fx `https://yjqecufiwdgiolooitmj.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL til dit Supabase projekt, fx `https://abc.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon-nøglen fra Supabase (Project Settings → API) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key – bruges kun af sync-job (aldrig eksponeret klient-side) |
+| `CRON_SECRET` | Valgfrit. Beskytter `/api/cron/sync` mod uautoriserede kald |
 | `NEXT_PUBLIC_ODA_BASE_URL` | Valgfrit. Default `https://oda.ft.dk/api` |
 
 ## Supabase setup
 
 1. Opret et projekt på [supabase.com](https://supabase.com).
-2. Kør `supabase/schema.sql` i SQL Editor – den opretter `members`, `cases` og
-   `votes` med indeks og read-only RLS policies.
+2. Kør `supabase/schema.sql` i SQL Editor – den opretter `members`, `cases`,
+   `votes` og `votings` med indeks og read-only RLS policies.
 3. Kopiér URL + anon key til `.env.local`.
+
+## Sync-job (ODA → Supabase)
+
+Sync-jobbet henter afstemninger fra ODA og gemmer dem i `votings`/`votes`
+tabellerne. Analytics-siderne (matrix og rebeller) bruger DB som primær kilde
+og falder tilbage til direkte ODA-kald hvis DB er tom.
+
+### Kør sync manuelt
+
+```bash
+# Tilføj service role key til .env.local:
+# SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
+
+npm run sync
+# [sync] Henter side 1 (skip=0, fra=2024-01-01T00:00:00)...
+# [sync] Færdig. 1234 votings, 98765 votes, 25 sider.
+```
+
+### Automatisk sync
+
+**GitHub Actions** (`.github/workflows/sync.yml`): kører dagligt kl. 04:00 UTC.
+Tilføj disse secrets i repo Settings → Secrets and variables → Actions:
+
+| Secret | Beskrivelse |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Din Supabase projekt-URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon-nøglen |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key |
+
+**Vercel Cron** (alternativt): aktivér `GET /api/cron/sync` i `vercel.json` og
+sæt `CRON_SECRET` som env-variabel i Vercel-projektet.
 
 Typer ligger i `lib/database.types.ts`. Regenerér dem hvis skemaet ændres:
 

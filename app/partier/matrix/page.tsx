@@ -3,6 +3,7 @@ import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/Card";
 import { AgreementMatrix } from "@/components/AgreementMatrix";
 import { fetchManyVotingsWithVotes } from "@/lib/oda";
 import { agreementMatrix, distinctParties } from "@/lib/analytics";
+import { hasDbVotingData, dbAgreementMatrix } from "@/lib/analytics-db";
 import { PARTIES, type PartyKey } from "@/lib/parties";
 
 export const revalidate = 3600;
@@ -11,33 +12,41 @@ export const metadata = {
   title: "Enigheds-matrix",
 };
 
-// Foretrukken rækkefølge: de største partier først, så mindre/øvrige.
 const PARTY_ORDER: PartyKey[] = [
-  "S",
-  "V",
-  "M",
-  "SF",
-  "DF",
-  "DD",
-  "LA",
-  "KF",
-  "EL",
-  "RV",
-  "ALT",
+  "S", "V", "M", "SF", "DF", "DD", "LA", "KF", "EL", "RV", "ALT", "BP",
 ];
 
-export default async function MatrixPage() {
+async function loadData() {
+  const useDb = await hasDbVotingData().catch(() => false);
+  if (useDb) {
+    const result = await dbAgreementMatrix(300).catch(() => null);
+    if (result) return result;
+  }
+  // ODA-fallback
   const votings = await fetchManyVotingsWithVotes(60, 20).catch(() => []);
   const parties = distinctParties(votings).filter((p) => p !== "UFG");
+  const cells = agreementMatrix(votings, parties);
+  return { cells, parties, votingCount: votings.length };
+}
+
+export default async function MatrixPage() {
+  const { cells, parties, votingCount } = await loadData();
+
   const ordered = PARTY_ORDER.filter((p) => parties.includes(p));
-  // Tilføj evt. partier vi ikke har i PARTY_ORDER til sidst.
   for (const p of parties) {
     if (!ordered.includes(p as PartyKey)) ordered.push(p as PartyKey);
   }
-  const cells = agreementMatrix(votings, ordered);
 
-  // Find tætteste og fjerneste par (ekskl. diagonalen)
-  const pairs = cells.filter((c) => c.a !== c.b && c.compared > 0);
+  // Omarranger cells til ordered-rækkefølge.
+  const cellMap = new Map(cells.map((c) => [`${c.a}:${c.b}`, c]));
+  const orderedCells = ordered.flatMap((a) =>
+    ordered.map(
+      (b) =>
+        cellMap.get(`${a}:${b}`) ?? { a, b, agree: 0, compared: 0, percent: a === b ? 100 : 0 },
+    ),
+  );
+
+  const pairs = orderedCells.filter((c) => c.a !== c.b && c.compared > 0);
   const closest = [...pairs].sort((a, b) => b.percent - a.percent).slice(0, 5);
   const farthest = [...pairs].sort((a, b) => a.percent - b.percent).slice(0, 5);
 
@@ -52,7 +61,7 @@ export default async function MatrixPage() {
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Hvor ofte stemmer to partier ens? Tallet er den procentdel af{" "}
-          {votings.length} seneste afstemninger hvor begge partier samlet stemte
+          {votingCount} seneste afstemninger hvor begge partier samlet stemte
           ens (enten for, imod eller begge splittet). Fraværende afstemninger
           tælles ikke med.
         </p>
@@ -69,7 +78,7 @@ export default async function MatrixPage() {
                 Ingen partidata tilgængelig.
               </p>
             ) : (
-              <AgreementMatrix parties={ordered} cells={cells} />
+              <AgreementMatrix parties={ordered} cells={orderedCells} />
             )}
           </CardBody>
         </Card>

@@ -4,6 +4,7 @@ import { PartyTag } from "@/components/PartyTag";
 import { Badge } from "@/components/ui/Badge";
 import { fetchManyVotingsWithVotes, getVotingCase } from "@/lib/oda";
 import { findRebels, type Rebel } from "@/lib/analytics";
+import { hasDbVotingData, dbRebelVotings } from "@/lib/analytics-db";
 import { VOTE_LABEL, VOTE_TONE, type VoteType } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
@@ -21,7 +22,10 @@ interface RebelEntry {
 }
 
 export default async function RebelsPage() {
-  const votings = await fetchManyVotingsWithVotes(80, 20).catch(() => []);
+  const useDb = await hasDbVotingData().catch(() => false);
+  const votings = useDb
+    ? await dbRebelVotings(500).catch(() => fetchManyVotingsWithVotes(80, 20).catch(() => []))
+    : await fetchManyVotingsWithVotes(80, 20).catch(() => []);
 
   const entries: RebelEntry[] = [];
   const counts = new Map<number, { name: string; party: string; count: number }>();
