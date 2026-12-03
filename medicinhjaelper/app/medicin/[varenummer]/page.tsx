@@ -101,6 +101,11 @@ export default async function MedicinDetalje({ params }: PageProps) {
                 Håndkøb
               </span>
             )}
+            {m.udgaaet ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">
+                Udgået
+              </span>
+            ) : null}
           </div>
 
           <h1 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">
@@ -150,14 +155,34 @@ export default async function MedicinDetalje({ params }: PageProps) {
           <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-6">
             <div>
               <p className="text-sm text-ink-subtle">Pris i apoteket</p>
-              <p className="text-4xl font-bold tabular-nums text-ink">
-                {formatKr(m.prisKr)}
-              </p>
-              {m.prisPrEnhedKr !== null ? (
-                <p className="mt-1 text-ink-muted">
-                  Det er {formatKr(m.prisPrEnhedKr)} pr. stk
-                </p>
-              ) : null}
+              {m.prisKr !== null ? (
+                <>
+                  <p className="text-4xl font-bold tabular-nums text-ink">
+                    {formatKr(m.prisKr)}
+                  </p>
+                  {m.prisPrEnhedKr !== null ? (
+                    <p className="mt-1 text-ink-muted">
+                      Det er {formatKr(m.prisPrEnhedKr)} pr. stk
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <p className="text-2xl font-bold text-ink-muted">
+                    Pris ikke oplyst
+                  </p>
+                  {!m.recept ? (
+                    <p className="mt-1 text-ink-muted">
+                      Denne pakning sælges også i supermarkeder og kiosker, hvor
+                      prisen er fri — spørg der eller på apoteket.
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-ink-muted">
+                      Spørg på apoteket om den aktuelle pris.
+                    </p>
+                  )}
+                </>
+              )}
             </div>
             {m.indlaegsseddelUrl ? (
               <a
@@ -182,7 +207,7 @@ export default async function MedicinDetalje({ params }: PageProps) {
           />
         ) : null}
 
-        <SubsidyExplainer medicine={m} />
+        {m.prisKr !== null ? <SubsidyExplainer medicine={m} /> : null}
 
         {m.abc ? (
           <section className="rounded-2xl border border-line bg-white p-6 shadow-soft sm:p-8">

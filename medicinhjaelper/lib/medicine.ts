@@ -285,7 +285,12 @@ export async function getMedicineWithAlternatives(
 ): Promise<{ main: Medicine | null; alternatives: Medicine[] }> {
   const main = await getMedicine(varenummer);
   if (!main) return { main: null, alternatives: [] };
-  const alternatives = await getMedicines(main.substitutionsVarenumre);
+  // Udgåede alternativer skal ikke foreslås — brugeren kan ikke købe dem.
+  // Vi beholder main uanset, så et direkte link til en udgået pakning
+  // stadig virker.
+  const alternatives = (await getMedicines(main.substitutionsVarenumre)).filter(
+    (m) => !m.udgaaet,
+  );
   return { main, alternatives };
 }
 
@@ -422,7 +427,9 @@ async function enrichSearchHits(hits: Medicine[]): Promise<Medicine[]> {
     );
   }
 
-  return [...enriched, ...extraEnriched];
+  // Filtrér udgåede pakninger fra — brugeren kan ikke købe dem og de
+  // ville bare støje i oversigten med en "—"-pris.
+  return [...enriched, ...extraEnriched].filter((m) => !m.udgaaet);
 }
 
 // -----------------------------------------------------------------------------

@@ -76,14 +76,25 @@ export function MedicineCard({
           ) : null}
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-2xl font-bold tabular-nums text-ink">
-            {formatKr(medicine.prisKr)}
-          </div>
-          {medicine.prisPrEnhedKr !== null ? (
-            <div className="mt-0.5 text-sm text-ink-subtle">
-              {formatKr(medicine.prisPrEnhedKr)} pr. stk
+          {medicine.prisKr !== null ? (
+            <>
+              <div className="text-2xl font-bold tabular-nums text-ink">
+                {formatKr(medicine.prisKr)}
+              </div>
+              {medicine.prisPrEnhedKr !== null ? (
+                <div className="mt-0.5 text-sm text-ink-subtle">
+                  {formatKr(medicine.prisPrEnhedKr)} pr. stk
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div className="max-w-[12rem] text-sm text-ink-subtle">
+              <div className="font-medium text-ink-muted">Pris ikke oplyst</div>
+              {!medicine.recept ? (
+                <div className="mt-0.5">Sælges også i supermarked</div>
+              ) : null}
             </div>
-          ) : null}
+          )}
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
