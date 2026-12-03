@@ -1,6 +1,13 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Calendar, MapPin, ShieldCheck } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
+import {
+  PopularSavingsGrid,
+  PopularSavingsSkeleton,
+} from "@/components/PopularSavingsGrid";
+
+export const revalidate = 3600;
 
 const POPULAERE_SOEGNINGER = [
   "Panodil",
@@ -64,6 +71,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Suspense fallback={<PopularSavingsSkeleton />}>
+        <PopularSavingsGrid />
+      </Suspense>
 
       <section className="container-page pb-16">
         <ul className="grid gap-4 sm:grid-cols-3">
