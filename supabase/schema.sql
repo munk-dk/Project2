@@ -59,3 +59,30 @@ exception when duplicate_object then null; end $$;
 do $$ begin
   create policy "Public read votes" on public.votes for select using (true);
 exception when duplicate_object then null; end $$;
+
+-- Ny tabel: afstemninger (votings) med sag-metadata denormaliseret for hurtige opslag.
+create table if not exists public.votings (
+  id bigint primary key,
+  case_id bigint,
+  case_step_id bigint,
+  case_nummer text,
+  case_titel text,
+  case_titelkort text,
+  konklusion text,
+  vedtaget boolean,
+  opdateringsdato timestamptz,
+  synced_at timestamptz not null default now()
+);
+
+create index if not exists votings_dato_idx on public.votings (opdateringsdato desc);
+create index if not exists votings_case_idx on public.votings (case_id);
+
+-- Udvid votes med parti og navn (denormaliseret fra Aktør på sync-tidspunktet).
+alter table public.votes add column if not exists party text;
+alter table public.votes add column if not exists actor_navn text;
+
+alter table public.votings enable row level security;
+
+do $$ begin
+  create policy "Public read votings" on public.votings for select using (true);
+exception when duplicate_object then null; end $$;
