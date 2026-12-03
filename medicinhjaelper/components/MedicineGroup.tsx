@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { MedicineCard } from "./MedicineCard";
 import { SavingsHighlight } from "./SavingsHighlight";
 import type { MedicineGroupData } from "@/lib/types";
@@ -18,7 +19,7 @@ export function MedicineGroup({ group }: Props) {
             {group.overskrift}
           </h2>
           <p className="mt-0.5 text-ink-muted">
-            Samme virkning — vælg den der passer din pung.
+            Samme virkestof og styrke — vælg den der passer din pung.
             {group.atc ? (
               <span className="ml-2 text-sm text-ink-subtle">
                 ATC {group.atc}
@@ -34,6 +35,16 @@ export function MedicineGroup({ group }: Props) {
           />
         ) : null}
       </header>
+
+      <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p>
+          <strong>Tal med dit apotek eller din læge inden du skifter.</strong>{" "}
+          Hjælpestoffer, udseende og dosering kan variere — det kan betyde
+          noget ved allergi, hvis du tager flere præparater samtidig, eller
+          hvis du har svært ved at skelne pakninger fra hinanden.
+        </p>
+      </div>
 
       {group.original ? (
         <div className="mb-4">

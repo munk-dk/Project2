@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Info } from "lucide-react";
 import { ABCBadge, ABCExplainer } from "@/components/ABCBadge";
 import { MedicineCard } from "@/components/MedicineCard";
 import { SavingsHighlight } from "@/components/SavingsHighlight";
@@ -229,6 +229,16 @@ export default async function MedicinDetalje({ params }: PageProps) {
               ? "Du har allerede den billigste — disse er dyrere pakninger i samme substitutionsgruppe."
               : "Apoteket må udskifte til disse — bare bed om det billigste."}
           </p>
+
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <p>
+              <strong>Spørg dit apotek eller din læge inden du skifter.</strong>{" "}
+              Hjælpestoffer, udseende og dosering kan variere — det kan betyde
+              noget ved allergi, hvis du tager flere præparater samtidig, eller
+              hvis du har svært ved at skelne pakninger fra hinanden.
+            </p>
+          </div>
 
           {visAlternativer.length === 0 ? (
             <p className="mt-6 rounded-xl border border-line bg-white p-5 text-ink">
