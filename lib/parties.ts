@@ -13,6 +13,7 @@ export type PartyKey =
   | "M"
   | "DD"
   | "ALT"
+  | "BP"
   | "UFG"
   | "UNKNOWN";
 
@@ -36,6 +37,7 @@ export const PARTIES: Record<PartyKey, PartyInfo> = {
   M: { key: "M", short: "M", name: "Moderaterne", color: "#8BB8E8", textColor: "#1f2937" },
   DD: { key: "DD", short: "DD", name: "Danmarksdemokraterne", color: "#C95A0B", textColor: "#ffffff" },
   ALT: { key: "ALT", short: "ALT", name: "Alternativet", color: "#2B8738", textColor: "#ffffff" },
+  BP: { key: "BP", short: "BP", name: "Borgernes Parti", color: "#1D4ED8", textColor: "#ffffff" },
   UFG: { key: "UFG", short: "UFG", name: "Uden for folketingsgrupperne", color: "#6B7280", textColor: "#ffffff" },
   UNKNOWN: { key: "UNKNOWN", short: "?", name: "Ukendt", color: "#9CA3AF", textColor: "#ffffff" },
 };
@@ -75,6 +77,8 @@ const ALIASES: Record<string, PartyKey> = {
   "alternativet": "ALT",
   "alt": "ALT",
   "å": "ALT",
+  "borgernes parti": "BP",
+  "bp": "BP",
   "uden for folketingsgrupperne": "UFG",
   "ufg": "UFG",
 };
