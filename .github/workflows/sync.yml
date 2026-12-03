@@ -1,0 +1,21 @@
+name: Sync ODA → Supabase
+on:
+  schedule:
+    - cron: '0 4 * * *'  # 04:00 UTC dagligt
+  workflow_dispatch:  # manuel trigger
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run sync
+        env:
+          NEXT_PUBLIC_ODA_BASE_URL: https://oda.ft.dk/api
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
